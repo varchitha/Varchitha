@@ -1,0 +1,251 @@
+Question:
+   Sports League & Match Scheduling – Specification Document
+Problem Statement:
+Design and implement a Java console application for a Sports League system that
+manages teams, players, fixtures, results, standings, and disciplinary records. The
+application should demonstrate object-oriented principles and ensure consistent
+scheduling and rankings.
+Class Requirements:
+1. Team
+2. Player
+3. Fixture
+4. Match
+5. Result
+6. Standing
+7. DisciplinaryRecord
+Business Rules:
+1. Fixtures must be scheduled without team clashes at the same time.
+2. Match results update team standings immediately.
+3. Points and goal/run differences affect rankings.
+4. Disciplinary actions (cards/penalties) must be recorded and reflected.
+5. Player participation must belong to the registered team.
+Console Interface Requirements:
+1. Menu-driven program: Add Team / Add Player / Create Fixture / Record Match
+/ Update Result / View Standings / View Disciplinary Log / Exit
+2. Input validations must be performed for all user entries.
+3. Encapsulation must be followed for all attributes.
+Expected Output Behavior:
+• Show fixture list and updated results.
+• Show live standings with points and tie-breakers.
+• Show disciplinary logs per team/player.
+
+
+
+SOURCE CODE:
+   package javaprj;
+import java.util.*;
+class Person {
+ protected String name;
+ protected int age;
+ public Person(String name, int age) {
+ this.name = name;
+ this.age = age;
+ }
+}
+class Player extends Person {
+ private int playerId;
+ private String position;
+ public Player(String name, int age, int playerId, String position) {
+ super(name, age);
+ this.playerId = playerId;
+ this.position = position;
+ }
+ public int getPlayerId() { return playerId; }
+ public String getPosition() { return position; }
+ @Override
+ public String toString() {
+ return name + " (" + position + ")";
+ }
+}
+class Team {
+ private int teamId;
+ private String teamName;
+ private int points = 0;
+ private ArrayList<Player> players = new ArrayList<>();
+ public Team(int teamId, String teamName) {
+ this.teamId = teamId;
+ this.teamName = teamName;
+ }
+ public void addPlayer(Player p) {
+ players.add(p);
+ }
+ public String getTeamName() { return teamName; }
+ public int getPoints() { return points; }
+ public void addPoints(int p) { points += p; }
+ public ArrayList<Player> getPlayers() { return players; }
+ @Override
+public String toString() {
+ return teamName + " (Points: " + points + ")";
+ }
+}
+class Match {
+ private int matchId;
+ private Team teamA, teamB;
+ private String score = "Not Played";
+ public Match(int matchId, Team teamA, Team teamB) {
+ this.matchId = matchId;
+ this.teamA = teamA;
+ this.teamB = teamB;
+ }
+ public void setScore(String score) {
+ this.score = score;
+ }
+ public Team getTeamA() { return teamA; }
+ public Team getTeamB() { return teamB; }
+ public String getScore() { return score; }
+ @Override
+ public String toString() {
+ return "Match " + matchId + ": " + teamA.getTeamName() + " vs " + 
+teamB.getTeamName() + " | Score: " + score;
+ }
+}
+abstract class Result {
+ protected Match match;
+ public Result(Match match) { this.match = match; }
+ public abstract void updateStandings();
+}
+class WinLossResult extends Result {
+ private Team winner, los
+ public WinLossResult(Match match, Team winner, Team loser) {
+ super(match);
+ this.winner = winner;
+ this.loser = loser;
+ }
+ @Override
+ public void updateStandings() {
+ winner.addPoints(3);
+ }
+}
+class DrawResult extends Result {
+ private Team teamA, teamB;
+ public DrawResult(Match match, Team teamA, Team teamB) {
+ super(match);
+ this.teamA = teamA;
+ this.teamB = teamB;
+ }
+ @Override
+ public void updateStandings() {
+ teamA.addPoints(1);
+ teamB.addPoints(1);
+ }
+}
+public class SportsLeagueApp {
+ private static ArrayList<Team> teams = new ArrayList<>();
+ private static ArrayList<Match> matches = new ArrayList<>();
+ private static Scanner sc = new Scanner(System.in);
+ public static void main(String[] args) {
+ int choice;
+ do {
+ System.out.println("\n--- Sports League Menu ---");
+ System.out.println("1. Add Team");
+ System.out.println("2. Add Player to Team");
+ System.out.println("3. Create Match Fixture");
+ System.out.println("4. Record Match Result");
+ System.out.println("5. View Standings");
+ System.out.println("6. View Matches");
+ System.out.println("0. Exit");
+ System.out.print("Enter choice: ");
+ choice = sc.nextInt();
+ switch (choice) {
+ case 1 -> addTeam();
+ case 2 -> addPlayer();
+ case 3 -> createMatch();
+ case 4 -> recordResult();
+ case 5 -> viewStandings();
+ case 6 -> viewMatches();
+ }
+ } while (choice != 0);
+ }
+ private static void addTeam() {
+ System.out.print("Enter Team ID: ");
+ int id = sc.nextInt();
+ System.out.print("Enter Team Name: ");
+ String name = sc.next();
+ teams.add(new Team(id, name));
+System.out.println("Team added!");
+ }
+ private static void addPlayer() {
+ System.out.print("Enter Team Name: ");
+ String tname = sc.next();
+ Team team = findTeam(tname);
+ if (team == null) {
+ System.out.println("Team not found!");
+ return;
+ }
+ System.out.print("Enter Player Name: ");
+ String name = sc.next();
+ System.out.print("Enter Age: ");
+ int age = sc.nextInt();
+ System.out.print("Enter Player ID: ");
+ int pid = sc.nextInt();
+ System.out.print("Enter Position: ");
+ String pos = sc.next();
+ team.addPlayer(new Player(name, age, pid, pos));
+ System.out.println("Player added!");
+ }
+ private static void createMatch() {
+ System.out.print("Enter Match ID: ");
+ int id = sc.nextInt();
+ System.out.print("Enter Team A: ");
+ Team a = findTeam(sc.next());
+ System.out.print("Enter Team B: ");
+ Team b = findTeam(sc.next());
+ if (a == null || b == null || a == b) {
+ System.out.println("Invalid teams!");
+ return;
+ }
+ matches.add(new Match(id, a, b));
+ System.out.println("Match created!");
+ }
+ private static void recordResult() {
+ System.out.print("Enter Match ID: ");
+ int id = sc.nextInt();
+ Match match = findMatch(id);
+ if (match == null) {
+ System.out.println("Match not found!");
+ return;
+ }
+ System.out.print("Enter result (A/B/Draw): ");
+String res = sc.next();
+ if (res.equalsIgnoreCase("A")) {
+ new WinLossResult(match, match.getTeamA(), 
+match.getTeamB()).updateStandings();
+ match.setScore("1-0");
+ } else if (res.equalsIgnoreCase("B")) {
+ new WinLossResult(match, match.getTeamB(), 
+match.getTeamA()).updateStandings();
+ match.setScore("0-1");
+ } else {
+ new DrawResult(match, match.getTeamA(), 
+match.getTeamB()).updateStandings();
+ match.setScore("1-1");
+ }
+ System.out.println("Result recorded!");
+ }
+ private static void viewStandings() {
+ teams.sort((t1, t2) -> Integer.compare(t2.getPoints(), t1.getPoints()));
+ System.out.println("--- League Standings ---");
+ for (int i = 0; i < teams.size(); i++) {
+ System.out.println((i + 1) + ". " + teams.get(i));
+ }
+ }
+ private static void viewMatches() {
+ for (Match m : matches) {
+ System.out.println(m);
+ }
+ }
+ private static Team findTeam(String name) {
+ for (Team t : teams) {
+ if (t.getTeamName().equalsIgnoreCase(name)) return t;
+ }
+ return null;
+ }
+ private static Match findMatch(int id) {
+ for (Match m : matches) {
+ if (m.toString().contains("Match " + id)) return m;
+ }
+ return null;
+ }
+}
+ 
+
